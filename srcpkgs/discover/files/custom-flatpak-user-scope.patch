@@ -42,24 +42,25 @@
      if (!repo) {
          resource->setState(AbstractResource::State::None);
      } else {
-@@ -2073,9 +2090,9 @@
+@@ -2073,10 +2090,10 @@
      g_autoptr(GCancellable) cancellable = g_cancellable_new();
  
      if (g_autoptr(FlatpakRemote) remote =
 -            flatpak_installation_get_remote_by_name(preferredInstallation(), resource->flatpakName().toUtf8().constData(), cancellable, nullptr)) {
 +            flatpak_installation_get_remote_by_name(resource->installation(), resource->flatpakName().toUtf8().constData(), cancellable, nullptr)) {
+         Q_EMIT passiveMessage(i18n("Source “%1” already exists", resource->flatpakName()));
          qCWarning(LIBDISCOVER_BACKEND_FLATPAK_LOG) << "Source" << resource->flatpakName() << "already exists in"
 -                                                   << flatpak_installation_get_path(preferredInstallation());
 +                                                   << flatpak_installation_get_path(resource->installation());
          return nullptr;
      }
  
-@@ -2089,7 +2106,7 @@
+@@ -2090,7 +2107,7 @@
      }
  
      g_autoptr(GError) error = nullptr;
 -    if (!flatpak_installation_add_remote(preferredInstallation(), remote, false, cancellable, &error)) {
 +    if (!flatpak_installation_add_remote(resource->installation(), remote, false, cancellable, &error)) {
-         Q_EMIT passiveMessage(i18n("Failed to add source '%1': %2", resource->flatpakName(), QString::fromUtf8(error->message)));
+         Q_EMIT passiveMessage(i18n("Failed to add source “%1”: %2", resource->flatpakName(), QString::fromUtf8(error->message)));
          qCWarning(LIBDISCOVER_BACKEND_FLATPAK_LOG) << "Failed to add source" << resource->flatpakName() << error->message;
          return nullptr;

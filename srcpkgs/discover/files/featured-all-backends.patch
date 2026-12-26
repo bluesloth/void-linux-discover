@@ -1,6 +1,6 @@
 --- a/discover/AbstractAppsModel.cpp
 +++ b/discover/AbstractAppsModel.cpp
-@@ -94,19 +94,31 @@
+@@ -50,19 +50,31 @@
  
  void AbstractAppsModel::setUris(const QVector<QUrl> &uris)
  {
@@ -15,10 +15,10 @@
 +    // [FEATURED-ALL-BACKENDS] Upstream asks only the current application
 +    // backend to resolve the Home tab's appstream:// URIs. On Void both the
 +    // xbps and Flatpak backends can provide a tile for the same app, so ask
-+    // every backend that has applications. BestInResultsStream takes the
-+    // first result from each stream, so one tile per (backend, URI) pair is
-+    // collected; a backend that cannot resolve a URI emits nothing and
-+    // contributes no tile (never an empty resourcesFound emission).
++    // every backend that has applications. AggregatedResultsStream collects
++    // the results; AbstractAppsModel::setResources() filters duplicate
++    // appstreamIds, while xbps (bare package name) and Flatpak (full desktop
++    // id) stay separate. A backend that cannot resolve a URI emits nothing.
 +    QVector<AbstractResourcesBackend *> applicationBackends;
 +    for (AbstractResourcesBackend *backend : ResourcesModel::global()->backends()) {
 +        if (backend->hasApplications())
@@ -35,4 +35,4 @@
 +        }
      }
      if (!streams.isEmpty()) {
-         auto stream = new BestInResultsStream(streams);
+         auto stream = new AggregatedResultsStream(streams);

@@ -31,7 +31,7 @@ class XbpsTransaction : public Transaction
     Q_OBJECT
 
 public:
-    XbpsTransaction(QObject *parent, XbpsResource *resource, Role role, const QString &program, const QStringList &arguments);
+    XbpsTransaction(XbpsResource *resource, Role role, const QString &program, const QStringList &arguments);
     ~XbpsTransaction() override;
 
     void cancel() override;
@@ -55,7 +55,7 @@ public:
      * Creates a transaction that updates every package of the system.
      * The transaction is not bound to a single resource.
      */
-    static XbpsTransaction *createSystemUpdate(QObject *parent);
+    static XbpsTransaction *createSystemUpdate();
 
 private:
     void start();

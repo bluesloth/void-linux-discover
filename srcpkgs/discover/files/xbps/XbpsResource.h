@@ -9,6 +9,7 @@
 
 #include <resources/AbstractResource.h>
 
+#include <QDate>
 #include <QIcon>
 #include <QString>
 

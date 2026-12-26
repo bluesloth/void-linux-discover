@@ -580,7 +580,7 @@ ResultsStream *XbpsBackend::search(const AbstractResourcesBackend::Filters &filt
                 continue;
             // Featured URIs run many searches in parallel. Give each one its
             // own resource instead of sharing an m_resources pointer across
-            // streams that BestInResultsStream owns independently.
+            // streams that AggregatedResultsStream owns independently.
             XbpsResource *res = nullptr;
             if (exactName.isEmpty())
                 res = m_resources.value(package.name, nullptr);
@@ -604,12 +604,9 @@ ResultsStream *XbpsBackend::search(const AbstractResourcesBackend::Filters &filt
 
         filter.filterJustInCase(results);
 
-        // [FEATURED-CRASH-GUARD] Upstream AbstractAppsModel::BestInResultsStream
-        // does resources.constFirst() on every resourcesFound emission, so an
-        // empty vector is undefined behaviour and segfaults Discover inside
-        // ResultsStream::resourcesFound() (gdb backtrace in the r12 evidence).
-        // Never emit an empty result set: an unmatched featured package then
-        // simply contributes no tile instead of taking down the whole app.
+        // [FEATURED-CRASH-GUARD] Never emit an empty result set: an unmatched
+        // featured package simply contributes no tile, and consumers that
+        // assume every resourcesFound emission carries a result stay safe.
         if (!results.isEmpty())
             Q_EMIT stream->resourcesFound(results);
         stream->finish();
@@ -631,7 +628,7 @@ Transaction *XbpsBackend::installApplication(AbstractResource *app, const AddonL
     if (!res) {
         return nullptr;
     }
-    return new XbpsTransaction(this, res, Transaction::InstallRole, QStringLiteral("pkexec"),
+    return new XbpsTransaction(res, Transaction::InstallRole, QStringLiteral("pkexec"),
                                {QStringLiteral("xbps-install"), QStringLiteral("-y"), QStringLiteral("--"), res->packageName()});
 }
 
@@ -641,7 +638,7 @@ Transaction *XbpsBackend::removeApplication(AbstractResource *app)
     if (!res) {
         return nullptr;
     }
-    return new XbpsTransaction(this, res, Transaction::RemoveRole, QStringLiteral("pkexec"),
+    return new XbpsTransaction(res, Transaction::RemoveRole, QStringLiteral("pkexec"),
                                {QStringLiteral("xbps-remove"), QStringLiteral("-y"), QStringLiteral("--"), res->packageName()});
 }
 

@@ -15,8 +15,8 @@
 #include <QIcon>
 #include <QTimer>
 
-XbpsTransaction::XbpsTransaction(QObject *parent, XbpsResource *resource, Role role, const QString &program, const QStringList &arguments)
-    : Transaction(parent, resource, role, AddonList())
+XbpsTransaction::XbpsTransaction(XbpsResource *resource, Role role, const QString &program, const QStringList &arguments)
+    : Transaction(resource, role, AddonList())
     , m_program(program)
     , m_arguments(arguments)
 {
@@ -28,12 +28,12 @@ XbpsTransaction::XbpsTransaction(QObject *parent, XbpsResource *resource, Role r
     QTimer::singleShot(0, this, &XbpsTransaction::start);
 }
 
-XbpsTransaction *XbpsTransaction::createSystemUpdate(QObject *parent)
+XbpsTransaction *XbpsTransaction::createSystemUpdate()
 {
     // "-Syu" syncs the repositories and upgrades every package. The first
     // argument is not a bare "-Sy", so the polkit action that asks for the
     // administrator password is used.
-    return new XbpsTransaction(parent, nullptr, Transaction::InstallRole, QStringLiteral("pkexec"),
+    return new XbpsTransaction(nullptr, Transaction::InstallRole, QStringLiteral("pkexec"),
                                {QStringLiteral("xbps-install"), QStringLiteral("-Syu")});
 }
 

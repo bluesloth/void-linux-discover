@@ -130,7 +130,7 @@ void XbpsUpdater::start()
     setProgress(0);
     setProgressing(true);
 
-    auto *transaction = XbpsTransaction::createSystemUpdate(this);
+    auto *transaction = XbpsTransaction::createSystemUpdate();
     if (!transaction) {
         setProgressing(false);
         return;
