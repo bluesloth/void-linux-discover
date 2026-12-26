@@ -58,13 +58,14 @@ Gates on `check-maintainer.sh`, signs packages + index, commits them into
 the repository root and tags `stores-rN`. `--dry-run` prints the plan.
 
 **Status: published** — <https://bluesloth.github.io/void-linux-discover/>
-serves **`discover-6.7.5_12`** as release `stores-r7` (2026-11-06); its
-predecessors `stores-r6` (2026-11-06) served `_11`, `stores-r5` (2026-11-03)
-served `discover-6.7.5_10`, `stores-r3` (2026-11-01) served `discover-6.7.5_9`,
-`stores-r2` (2026-10-26) served `discover-6.7.5_8` and `stores-r1` (2026-10-22)
-served `discover-6.7.5_7`. The signing key is this store's own (DER sha256
-`4e40218a…`); it lives off-repo and only its public fingerprint is pinned
-(`coordination/PINS.md` §8, installer handoff §8 Q6).
+serves **`discover-6.8.4_21`** as release `stores-r15` (2026-12-25);
+`stores-r14` (2026-11-21) served `discover-6.7.5_20` and its predecessors
+`stores-r13`–`stores-r1` served the earlier 6.7.5 builds. The current package
+is `discover-6.8.4_21.x86_64.xbps` (1694590 B, `sha256 14b81184…42cc3`), with
+index `x86_64-repodata` (2372 B, `sha256 4719f7f5…f78f2`, tag `stores-r15`).
+The signing key is this store's own (DER sha256 `4e40218a…`); it lives
+off-repo and only its public fingerprint is pinned (`coordination/PINS.md`
+§8, installer handoff §8 Q6).
 
 `_10` is the **`[XBPS-REFRESH]`** release (`revision=10`). Discover's update
 list comes from `xbps-install -nSu`, which answers from the **cached**
@@ -134,8 +135,12 @@ them through Jekyll. The signing key stays off-repo (`--privkey` /
 The backend is validated by the headless Qt harness that loads the shipped
 `xbps-backend.so` via `QPluginLoader` and compares its view against the
 xbps CLI (shim + real-pkexec modes), plus a GUI walkthrough matrix. The
-record lives in `docs/HANDOFF-KDE-DISCOVER-XBPS-BACKEND.md`. The current
-`_10` build (the `[XBPS-REFRESH]` release) was walked end to end on a fresh
-KDE box on 2026-11-06 — install, remove, cancel, the flatpak regression, the
-Updates KCM, lock contention and the promptless refresh path — in that
-document's §5.6.
+record lives in `docs/HANDOFF-KDE-DISCOVER-XBPS-BACKEND.md`. The `_10` build
+(the `[XBPS-REFRESH]` release) was walked end to end on a fresh KDE box on
+2026-11-06 — install, remove, cancel, the flatpak regression, the Updates KCM,
+lock contention and the promptless refresh path — in that document's §5.6.
+The `discover-6.8.4_21` rebase (`stores-r15`) was validated by a clean build,
+package-content/dependency checks, `--listbackends` showing `xbps-backend`,
+and an isolated offscreen D-Bus launch that initialised `xbps-backend` and
+stayed alive for the whole 15 s window; the full on-screen matrix was not
+re-run for the version bump.

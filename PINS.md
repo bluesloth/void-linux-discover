@@ -2,7 +2,7 @@
 
 | package | version | checksum |
 | --- | --- | --- |
-| discover | 6.7.5 | e9830fffebc54c781dcb076db4ab9462ee27ddd7fd3769403a211743636e1f67 |
+| discover | 6.8.4 | b6be40330dcdc09e84ff2597c443801a90f80c2a6ace0d23f7e1b6a7bc16c106 |
 
 The checksum is the **source distfile** sha256 taken from the package
 template (`srcpkgs/discover/template`, `checksum=`) — the pin on the build
@@ -18,87 +18,46 @@ is never committed — only the public fingerprint is pinned: in
 
 ## Served artifacts
 
-Latest release **`stores-r7`** (2026-11-06):
+Latest release **`stores-r15`** (2026-12-25):
 
 | artifact | value |
 | --- | --- |
-| served package | `discover-6.7.5_12.x86_64.xbps` (1657753 B, `sha256 97e88981…b20b`) |
-| package signature | `discover-6.7.5_12.x86_64.xbps.sig2` (RSA over sha256 of the package) |
-| served index | `x86_64-repodata` (2310 B, `sha256 7b0d0c6f…44a79`), advertising `discover-6.7.5_12` |
+| served package | `discover-6.8.4_21.x86_64.xbps` (1694590 B, `sha256 14b811845fb59c34f2151b4de779a91ed7ab87fbf454799daf4e0c12bab42cc3`) |
+| package signature | `discover-6.8.4_21.x86_64.xbps.sig2` (`sha256 fe7a6c1155fb76c26ffbe6efa56a5c0b83e72d5af0bcd66d99a7bd918ff71b8c`, RSA over sha256 of the package) |
+| served index | `x86_64-repodata` (2372 B, `sha256 4719f7f5c687ec5c819f70e993ea3f0b0eb13d6fb73e32550b99efdfbd2f78f2`), advertising `discover-6.8.4_21` |
 | index identity | `signature-by = Void Linux Stores <noreply@github.com>` |
 | index URL | `https://bluesloth.github.io/void-linux-discover/x86_64-repodata` |
-| release tag | `stores-r7` = `f5180e6c…` (commit `ebb7b9b…`) |
+| release tag | `stores-r15` = `7b34a1a40e3ea63430d7741652aa4e4fae0b5b76` (publish commit `78f9a63…`, source commit `c574269…`) |
+| package plugin | `usr/lib/qt6/plugins/discover/xbps-backend.so` md5 `af835c998de59f2e2aa9ce250495a232`; notifier plugin `usr/lib/qt6/plugins/discover-notifier/XbpsNotifier.so` md5 `6a0b3f0742bfb316097c282f07d7792b` |
 
-`stores-r6` (2026-11-06, tag `44294b9…`, commit `7507d91…`) served
-`discover-6.7.5_11` (`sha256 6bf09d48…2918`, index `5dafb919…96e8`).
+`discover-6.8.4_21` is the **`[UPSTREAM-6.8.4]`** rebase: template
+`version=6.7.5, revision=20` → `version=6.8.4, revision=21` (outranks
+upstream's `6.8.4_1`), adding upstream's build and runtime dependencies
+(`kf6-karchive`, `kf6-kuserfeedback`, `kf6-kauth`, `libostree`, `discount`,
+`kde-plasma-base` / `KDE_Plasma.6.8.4`). Both carried patches were regenerated
+against 6.8.4: `featured-all-backends.patch` now collects featured-URI results
+through `AggregatedResultsStream` from every application backend, and
+`custom-flatpak-user-scope.patch` keeps arbitrary user remotes in the user
+installation. The xbps backend was adapted to upstream's new
+`Transaction(AbstractResource *, Role, AddonList, bool)` constructor, which
+makes the resource the transaction's `QObject` parent, and
+`XbpsResource.h` now includes `<QDate>` explicitly. The optional Flatpak
+runtime dependency, native xbps backend, polkit actions and
+`discover-xbps-refresh` helper are unchanged in contract.
 
-`stores-r5` (2026-11-03, tag `c3fa0ff…`, commit `5fe8866…`) served
-`discover-6.7.5_10` (`sha256 2b44d31a…b09a`, index `75050cf1…0b17`).
-
-`stores-r4` (2026-11-03, commit `d37f092…`) published the same
-`discover-6.7.5_10` package and signed it correctly, but its index named
-`discover-6.7.5_9`: `tools/publish.sh` fed `xbps-rindex -f -a` a lexically
-sorted file list, and `_10` sorts before `_7`/`_8`/`_9` while
-`xbps-rindex -a` is last-wins. `stores-r5` is the correction — **no package
-bytes changed**, only the regenerated, re-signed index, which now advertises
-`_10`. The tooling fix (resolve the newest build per pkgname with
-`xbps-uhelper cmpver`) is in `tools/publish.sh` and mirrored byte-for-byte in
-the GNOME Software repository; see `CHANGELOG.md` for the full analysis.
-
-`stores-r3` (2026-11-01, tag `890c125…`) served `discover-6.7.5_9`
-(`sha256 4b4683cf…`, index `5bcb40e1…`); `stores-r2` (2026-10-26, tag
-`59a100d…`) served `discover-6.7.5_8` (`sha256 1e12fed3…`, index
-`3682bff9…`); `stores-r1` (2026-10-22, tag `d2a027a…`) served
-`discover-6.7.5_7` (`sha256 26d2d646…`, index `e6c4631b…`). Their `.xbps` and
-`.sig2` remain at the repository root — build numbers are not pruned — but the
-index lists only the newest build, so `_7`–`_9` are history rather than
-current downloads.
-
-`discover-6.7.5_10` is the **`[XBPS-REFRESH]` release** (template
-`revision=10`): `checkForUpdates()` now runs
-`pkexec /usr/libexec/discover-xbps-refresh` — a fourth polkit action,
-`allow_active=yes`, annotated on that package-owned argless helper — before
-the `xbps-install -nSu` probe, because the probe answers from the cached
-repodata and nothing on a stock Void box syncs it. The three transaction
-actions keep `auth_admin` and their `argv1` annotations unchanged from
-`revision=9`. The backend binary changes (plugin md5
-`2a8b1525…6130`), so the runtime matrix recorded for `_7`–`_9` does **not**
-carry over. It was re-run on a fresh KDE box on **2026-11-06** (installer
-`Version-3.2.06`, this store's `discover-6.7.5_10` installed with
-`xbps-query -p repository discover` naming the store URL): the refresh
-`pkexec` is **promptless** (`org.kde.discover.xbps.refresh` =
-`allow_active=yes`) and throttled by `/run/discover-xbps-refresh.stamp`
-(exit 75 when throttled), a **cold start spawns exactly one** refresh
-`pkexec` — the revision-10 addition, not a prompt — install and remove raise
-the `auth_admin` dialogs and their action ids resolve through the `exec.path`
-annotations, cancelling either install or remove leaves **exactly one**
-"Update Issue" sheet with the UI still usable and the retry working, and a
-held xbps lock parks a transaction indefinitely (`package database locked,
-waiting...`) instead of surfacing an error. Full verdict table:
-`docs/HANDOFF-KDE-DISCOVER-XBPS-BACKEND.md` §5.6.
-
-`discover-6.7.5_8` is a **metadata-only** rebuild of `_7`: the shipped
-`xbps-backend.so` is byte-identical (md5 `bb385531…`), so the runtime
-validation recorded for `_7` carries over unchanged.
-
-`discover-6.7.5_9` is the **`[POLKIT-SNAP-PATH]` re-cut** (template
-`revision=9`): same backend binary again, with one policy change — the
-`install` and `update` actions now annotate
-`/usr/local/sbin/void-xbps-snap`, which is what both `/usr/bin/xbps-install`
-and `/usr/sbin/xbps-install` are symlinked to on an
-installer-provisioned box. pkexec canonicalises the program path *before*
-action lookup, so the old `/usr/bin/xbps-install` annotation could never
-match there and the prompt fell back to pkexec's generic raw-argv wording.
-`remove` keeps `/usr/bin/xbps-remove` (the snapshot shadow covers
-`xbps-install` only). Every action stays `auth_admin`, the `argv1`
-annotations (`-y` / `-y` / `-Syu`) are unchanged, and the wrapper passes argv
-through untouched — so an annotation can only change the **wording**, never
-what is authorised. Policy file: sha256 `434f5a8f…cb8a`, shipped and carried
-copy byte-identical. Since the `xbps-backend.so` is unchanged, every runtime
-matrix verdict recorded for `_7`/`_8` carries over.
-
-The release count of `.xbps` files at the repository root is four
-(`_7`, `_8`, `_9`, `_10`); the index advertises `_10` only.
+Earlier releases retain their `.xbps` and `.sig2` files at the repository
+root (build numbers are not pruned); the index advertises only the newest
+build. `stores-r14` (2026-11-21) served `discover-6.7.5_20`, the
+`[FEATURED-ALL-BACKENDS]` release; `stores-r13` (2026-11-21) served
+`discover-6.7.5_19`; `stores-r12` (2026-11-20) served `discover-6.7.5_18`;
+`stores-r11` (2026-11-20) served `discover-6.7.5_16`
+(`[CUSTOM-FLATPAK-USER-SCOPE]`); `stores-r10` (2026-11-20) served
+`discover-6.7.5_15`; `stores-r9` (2026-11-20) served `discover-6.7.5_14`;
+`stores-r8` (2026-11-06) served `discover-6.7.5_12` (tray notifier);
+`stores-r7` (2026-11-06) served `discover-6.7.5_12`; `stores-r6` served
+`discover-6.7.5_11`; `stores-r5`/`stores-r4` served `discover-6.7.5_10`;
+`stores-r3` served `_9`; `stores-r2` served `_8`; `stores-r1` served `_7`.
+See `CHANGELOG.md` for the release records and the index-order analysis.
 
 ## Verifying a package signature
 
@@ -116,4 +75,3 @@ openssl pkeyutl -verify -pubin -inkey void-discover-repo-signing.pub.pem \
 
 (`xbps-install` performs the equivalent check itself and prints
 `verifying RSA signature…` before unpacking.)
-

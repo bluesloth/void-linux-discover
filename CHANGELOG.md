@@ -57,6 +57,58 @@ makes the installer's trust-anchor check FATAL (see the 2026-10-09 incident
 in the COSMIC repository: a repack that dropped the signature left the index
 unsigned and every install aborted).
 
+## stores-r15 — 2026-12-25
+
+Served set: `discover-6.8.4_21.x86_64.xbps` (1694590 B,
+`sha256 14b81184…42cc3`), its `.sig2`, and the re-signed `x86_64-repodata`
+(2372 B, `sha256 4719f7f5…f78f2`) advertising `discover-6.8.4_21`.
+Superseded builds stay at the repository root but are no longer named by the
+index. Source distfile sha256
+`b6be40330dcdc09e84ff2597c443801a90f80c2a6ace0d23f7e1b6a7bc16c106`.
+
+### `[UPSTREAM-6.8.4]` — rebase onto KDE Discover 6.8.4
+
+Template moved from `6.7.5`/`revision=20` to `6.8.4`/`revision=21`, based on
+Void's `discover-6.8.4_1` and keeping our per-repository revision counter above
+upstream so clients still see an upgrade. Merged upstream's
+`configure_args` (`-DBUILD_TESTING=OFF`) plus `-DBUILD_XbpsBackend=ON`, its
+host/makedepends (including `kde-plasma-base` and `shlib_requires=
+"KDE_Plasma.${version}"`), and the expanded runtime `depends` for the new
+6.8.4 components: `kf6-karchive`, `kf6-kuserfeedback`, `kf6-kauth`,
+`libostree`, and `discount`.
+
+Both carried patches were regenerated against the 6.8.4 tree:
+
+- `featured-all-backends.patch` was adapted to upstream's new
+  `AggregatedResultsStream` architecture. `AbstractAppsModel::setUris()` still
+  asks **every** backend reporting `hasApplications()` for each featured
+  `appstream://` URI, so xbps and Flatpak tiles both appear on the Home tab;
+  the empty-result guard in `XbpsBackend::search()` remains.
+- `custom-flatpak-user-scope.patch` was regenerated with unchanged semantics:
+  official/installer remotes stay system-wide while an arbitrary user-chosen
+  remote goes to the user installation.
+
+The native xbps backend was adapted to upstream's new
+`Transaction(AbstractResource *resource, Role, AddonList, bool visible)`
+constructor, which parents the `QObject` to the resource: the explicit
+`QObject *parent` argument was removed from `XbpsTransaction` and
+`createSystemUpdate()`, and callers in `XbpsBackend.cpp`/`XbpsUpdater.cpp` were
+updated. `XbpsResource.h` now includes `<QDate>` explicitly because
+`AbstractResource.h` no longer brings it in transitively.
+
+Validated by a clean `xbps-src pkg discover` build; package contents include
+the xbps backend plugin, `XbpsNotifier.so`, the polkit policy and
+`discover-xbps-refresh`, with run dependencies including
+`kde-plasma-base>=6.8.4_1`. Discover's plugin loader loaded the rebuilt
+plugin: `plasma-discover --listbackends` reported `xbps-backend`, and an
+isolated offscreen D-Bus launch initialised `xbps-backend` and stayed alive
+for the 15 s test window. The `.sig2` signature verified against the store
+public key, and the signed index was generated with the store key (fingerprint
+unchanged). The full on-screen multi-backend walkthrough from `stores-r14`
+was not repeated for this upstream rebase.
+
+---
+
 ## stores-r14 — 2026-11-21
 
 Served set: `discover-6.7.5_20.x86_64.xbps` (`sha256 f76f3bec…15857`), its
