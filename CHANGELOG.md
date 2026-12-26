@@ -4,6 +4,16 @@ All notable changes to **Void Linux Stores** — the `xbps-src` packaging
 sources for the desktop software stores on Void Linux — are documented in this
 file.
 
+## AI assistance notice — 2026-12-26
+
+Added a prominent AI assistance disclosure to the top of `README.md` and
+`AI-NOTICE.md`: the repository was created and is maintained with substantial
+assistance from AI coding agents (large language models) under human
+direction, covering templates, patches, helper scripts, tooling,
+documentation, commit messages, and release materials. Upstream sources
+remain the work of their original authors under their own licenses. No
+package, signature, index, tag, or release asset changed.
+
 ## What this repository is
 
 **One repository per store: this repo carries KDE Discover only** — its

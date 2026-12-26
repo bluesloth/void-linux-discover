@@ -1,5 +1,13 @@
 # void-linux-discover
 
+> **AI assistance notice:** This repository was created and is maintained with
+> substantial assistance from AI coding agents (large language models) under
+> human direction. This applies to its packaging templates, patches, helper
+> scripts, tooling, documentation, commit messages, and release materials.
+> Upstream sources remain the work of their original authors under their own
+> licenses. AI-assisted content is provided "as is", without warranty of any
+> kind; review it before relying on it. See [AI-NOTICE.md](AI-NOTICE.md).
+
 KDE Discover with a native **xbps** backend, packaged for Void Linux — the
 packaging source **and** the served binary repository for this store.
 One repository per store: GNOME Software lives in
